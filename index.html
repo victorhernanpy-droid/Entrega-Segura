@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Entrega Segura - Flexnet SA</title>
+  <!-- FontAwesome e jsPDF -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #f1f5f9; color: #1e293b; padding-bottom: 30px; }
+    .header { background-color: #0046ad; color: white; padding: 16px; display: flex; align-items: center; gap: 12px; }
+    .header-icon { font-size: 24px; border: 2px solid white; border-radius: 50%; padding: 6px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+    .header-title h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+    .header-title p { font-size: 12px; opacity: 0.8; }
+    .container { padding: 12px; max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    
+    /* Pestañas */
+    .tabs { display: flex; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 4px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 600; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
+    .tab-btn.active { background: white; color: #0046ad; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    
+    .banner-time { background-color: #0046ad; color: white; padding: 14px; border-radius: 14px; display: flex; align-items: center; gap: 12px; }
+    .banner-time i { font-size: 20px; }
+    .banner-time .date { font-size: 13px; font-weight: 600; }
+    .banner-time .clock { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    
+    .card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card-header { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #0f172a; margin-bottom: 12px; }
+    .card-header i { color: #0046ad; }
+    .input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .input-group label { font-size: 13px; font-weight: 600; }
+    .input-group input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; }
+    .input-group input:focus { border-color: #0046ad; }
+    
+    .btn-gps { width: 100%; padding: 12px; background-color: #e2e8f0; border: none; border-radius: 10px; color: #1e293b; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .gps-box { margin-top: 10px; background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; font-size: 13px; color: #166534; }
+    
+    .photo-section { margin-bottom: 12px; }
+    .photo-label { font-size: 13px; color: #475569; margin-bottom: 6px; font-weight: 600; }
+    .upload-btn { width: 100%; background: #e2e8f0; border: 1px dashed #94a3b8; border-radius: 10px; padding: 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; font-weight: 600; color: #334155; }
+    .preview-container { position: relative; width: 100%; margin-top: 6px; }
+    .preview-container img { width: 100%; height: 180px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; }
+    .btn-remove-photo { position: absolute; top: 8px; right: 8px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px;}
+    
+    .btn-submit { width: 100%; background-color: #0046ad; color: white; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+    
+    /* Estilos Historial */
+    .historial-item { border-bottom: 1px solid #e2e8f0; padding: 14px 0; display: flex; justify-content: space-between; align-items: center; }
+    .historial-item:last-child { border-bottom: none; }
+    .historial-info { display: flex; flex-direction: column; gap: 4px; }
+    .historial-driver { font-weight: 700; font-size: 15px; color: #0f172a; }
+    .historial-date { font-size: 12px; color: #64748b; }
+    .btn-download-hist { background: #0ea5e9; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: flex; gap: 6px; align-items: center; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    <div class="header-title">
+      <h1>ENTREGA SEGURA</h1>
+      <p>Flexnet SA</p>
+    </div>
+  </div>
+
+  <div class="container">
+    
+    <!-- Navegación de Pestañas -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabNuevaBtn" onclick="cambiarPestana('nueva')"><i class="fa-solid fa-circle-plus"></i> Nueva Entrega</button>
+      <button class="tab-btn" id="tabHistorialBtn" onclick="cambiarPestana('historial')"><i class="fa-solid fa-clock-rotate-left"></i> Historial</button>
+    </div>
+
+    <!-- VISTA 1: NUEVA ENTREGA -->
+    <div id="vistaNueva" style="display: flex; flex-direction: column; gap: 12px;">
+      
+      <div class="banner-time">
+        <i class="fa-regular fa-clock"></i>
+        <div>
+          <div style="font-size: 11px; opacity: 0.8;">Fecha y hora del registro</div>
+          <div class="date" id="liveDate">Inicializando...</div>
+          <div class="clock" id="liveClock">--:--:--</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><i class="fa-solid fa-box"></i> Datos del Chofer</div>
+        <div class="input-group">
+          <label>Nombre del Chofer *</label>
+          <input type="text" id="driverName" placeholder="Ingrese nombre completo">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><i class="fa-regular fa-file-lines"></i> Punto de Entrega</div>
+        <div class="input-group">
+          <input type="text" id="deliveryPoint" placeholder="Ej: Asunción">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><i class="fa-solid fa-location-dot"></i> Coordenadas GPS</div>
+        <!-- Botón para obtener coordenadas sin fecha -->
+        <button type="button" class="btn-gps" onclick="getLocation()">
+          <i class="fa-solid fa-satellite-dish" style="color: #0046ad;"></i> Capturar Coordenadas
+        </button>
+        <div class="gps-box" id="gpsBox" style="display: none;">
+          <div style="font-weight: 700; margin-bottom: 4px;"><i class="fa-regular fa-circle-check"></i> Coordenadas obtenidas</div>
+          <div id="latVal">Latitud: -</div>
+          <div id="lonVal">Longitud: -</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><i class="fa-solid fa-camera"></i> Fotos de Mercadería</div>
+        <div class="photo-section">
+          <div class="photo-label">Foto Mercadería 1</div>
+          <div id="btnGroupMerc1">
+            <label class="upload-btn">
+              <i class="fa-regular fa-image" style="font-size: 22px;"></i> Seleccionar de Galería
+              <input type="file" accept="image/*" style="display: none;" onchange="handlePhoto(this, 'previewMerc1', 'btnGroupMerc1')">
+            </label>
+          </div>
+          <div class="preview-container" id="previewMerc1" style="display:none;">
+            <img src="" id="imgMerc1">
+            <button class="btn-remove-photo" onclick="removePhoto('previewMerc1', 'btnGroupMerc1', 'imgMerc1')"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <div class="photo-section">
+          <div class="photo-label">Foto Mercadería 2</div>
+          <div id="btnGroupMerc2">
+            <label class="upload-btn">
+              <i class="fa-regular fa-image" style="font-size: 22px;"></i> Seleccionar de Galería
+              <input type="file" accept="image/*" style="display: none;" onchange="handlePhoto(this, 'previewMerc2', 'btnGroupMerc2')">
+            </label>
+          </div>
+          <div class="preview-container" id="previewMerc2" style="display:none;">
+            <img src="" id="imgMerc2">
+            <button class="btn-remove-photo" onclick="removePhoto('previewMerc2', 'btnGroupMerc2', 'imgMerc2')"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><i class="fa-regular fa-file-lines"></i> Foto Documento Remisión</div>
+        <div class="photo-section">
+          <div class="photo-label">Foto Remisión</div>
+          <div id="btnGroupRemision">
+            <label class="upload-btn">
+              <i class="fa-regular fa-image" style="font-size: 22px;"></i> Seleccionar de Galería
+              <input type="file" accept="image/*" style="display: none;" onchange="handlePhoto(this, 'previewRemision', 'btnGroupRemision')">
+            </label>
+          </div>
+          <div class="preview-container" id="previewRemision" style="display:none;">
+            <img src="" id="imgRemision">
+            <button class="btn-remove-photo" onclick="removePhoto('previewRemision', 'btnGroupRemision', 'imgRemision')"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="generatePDF()">
+        <i class="fa-solid fa-file-arrow-down"></i> Registrar, Generar PDF y Guardar
+      </button>
+    </div>
+
+    <!-- VISTA 2: HISTORIAL -->
+    <div id="vistaHistorial" style="display: none; flex-direction: column; gap: 12px;">
+      <div class="card">
+        <div class="card-header"><i class="fa-solid fa-list-check"></i> Reportes Generados</div>
+        <div id="historialLista">
+          <!-- Lista generada por JS -->
+        </div>
+      </div>
+      <button class="btn-gps" onclick="limpiarHistorial()" style="color: #ef4444; margin-top: 10px;">
+        <i class="fa-solid fa-trash-can"></i> Borrar Historial de Archivos
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    let currentLat = null;
+    let currentLon = null;
+
+    // Reloj y Fecha Principal
+    function updateClock() {
+      try {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('liveDate').innerText = now.toLocaleDateString('es-ES', options);
+        document.getElementById('liveClock').innerText = now.toTimeString().split(' ')[0];
+      } catch (e) {
+        document.getElementById('liveDate').innerText = "Error cargando fecha";
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Sistema de Pestañas
+    function cambiarPestana(pestana) {
+      const vistaNueva = document.getElementById('vistaNueva');
+      const vistaHistorial = document.getElementById('vistaHistorial');
+      const btnNueva = document.getElementById('tabNuevaBtn');
+      const btnHistorial = document.getElementById('tabHistorialBtn');
+
+      if(pestana === 'nueva') {
+        vistaNueva.style.display = 'flex';
+        vistaHistorial.style.display = 'none';
+        btnNueva.classList.add('active');
+        btnHistorial.classList.remove('active');
+      } else {
+        vistaNueva.style.display = 'none';
+        vistaHistorial.style.display = 'flex';
+        btnHistorial.classList.add('active');
+        btnNueva.classList.remove('active');
+        cargarHistorial(); // Cargar la base de datos local al entrar
+      }
+    }
+
+    // GPS sin fecha ni hora
+    function getLocation() {
+      if (!navigator.geolocation) {
+        alert("Tu navegador no soporta GPS."); return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          currentLat = position.coords.latitude.toFixed(6);
+          currentLon = position.coords.longitude.toFixed(6);
+          document.getElementById('latVal').innerText = `Latitud: ${currentLat}`;
+          document.getElementById('lonVal').innerText = `Longitud: ${currentLon}`;
+          document.getElementById('gpsBox').style.display = 'block';
+        },
+        (error) => {
+          alert("No se pudo obtener la ubicación. Revise que su GPS esté encendido y que el navegador tenga permisos.");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    // Manejo de fotos con Compresión de Canvas (Fundamental para que el celular no se sature al guardar el Historial)
+    function handlePhoto(input, previewId, btnGroupId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 800; // Redimensionar para reducir peso sin perder formato en PDF
+            let width = img.width;
+            let height = img.height;
+            
+            if (width > MAX_WIDTH) {
+              height = Math.round(height * (MAX_WIDTH / width));
+              width = MAX_WIDTH;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.6); // 60% de calidad
+            const previewContainer = document.getElementById(previewId);
+            previewContainer.querySelector('img').src = dataUrl;
+            previewContainer.style.display = 'block';
+            document.getElementById(btnGroupId).style.display = 'none';
+          }
+          img.src = e.target.result;
+        }
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function removePhoto(previewId, btnGroupId, imgId) {
+      document.getElementById(previewId).style.display = 'none';
+      document.getElementById(btnGroupId).style.display = 'block';
+      document.getElementById(imgId).src = '';
+    }
+
+    // Generar PDF y Guardar en Historial
+    function generatePDF() {
+      const driver = document.getElementById('driverName').value;
+      const point = document.getElementById('deliveryPoint').value;
+      if (!driver) { alert("El nombre del chofer es obligatorio."); return; }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Diseño del PDF
+        doc.setFillColor(0, 70, 173);
+        doc.rect(0, 0, 210, 30, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(18);
+        doc.text("ENTREGA SEGURA - Flexnet SA", 15, 20);
+
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(12);
+        const fechaHoraActual = `${document.getElementById('liveDate').innerText} ${document.getElementById('liveClock').innerText}`;
+        doc.text(`Fecha y Hora: ${fechaHoraActual}`, 15, 45);
+        doc.text(`Chofer: ${driver}`, 15, 55);
+        doc.text(`Punto de Entrega: ${point || 'N/A'}`, 15, 65);
+
+        doc.setFontSize(14);
+        doc.text("Coordenadas GPS", 15, 80);
+        doc.setFontSize(11);
+        if (currentLat && currentLon) {
+          // Solo imprime coordenadas, nada de hora
+          doc.text(`Latitud: ${currentLat}`, 15, 90);
+          doc.text(`Longitud: ${currentLon}`, 15, 98);
+        } else {
+          doc.text("Ubicación no capturada por el usuario", 15, 90);
+        }
+
+        let yOffset = 115;
+        doc.setFontSize(14);
+        doc.text("Evidencia Fotográfica", 15, yOffset);
+        yOffset += 10;
+
+        const addImg = (id, x) => {
+          const src = document.getElementById(id).src;
+          if (src && src.startsWith('data:image')) doc.addImage(src, 'JPEG', x, yOffset, 50, 50);
+        };
+        addImg('imgMerc1', 15);
+        addImg('imgMerc2', 75);
+        addImg('imgRemision', 135);
+
+        const filename = `Entrega_${driver.replace(/\s+/g, '_')}_${Date.now()}.pdf`;
+        
+        // Descarga el archivo
+        doc.save(filename);
+
+        // EXTRAER EL PDF EN BASE 64 PARA EL HISTORIAL
+        const pdfBase64 = doc.output('datauristring');
+        guardarEnHistorial(driver, fechaHoraActual, filename, pdfBase64);
+
+        // Limpiar para nueva entrega
+        setTimeout(() => { resetApp(); }, 1000);
+
+      } catch (err) {
+        alert("Error generando el PDF. Asegúrate de estar conectado a internet para cargar la librería jsPDF.");
+      }
+    }
+
+    // Funciones del Historial Local
+    function guardarEnHistorial(chofer, fecha, nombreArchivo, datosPdf) {
+      let historial = JSON.parse(localStorage.getItem('entregas_flexnet')) || [];
+      
+      historial.unshift({
+        chofer: chofer,
+        fecha: fecha,
+        archivo: nombreArchivo,
+        pdfData: datosPdf
+      });
+
+      // Mantenemos solo los últimos 10 para no saturar la memoria del teléfono
+      if (historial.length > 10) {
+        historial.pop(); 
+      }
+      
+      try {
+        localStorage.setItem('entregas_flexnet', JSON.stringify(historial));
+      } catch(e) {
+        console.warn("Memoria local llena, no se pudo guardar el registro en el historial.");
+      }
+    }
+
+    function cargarHistorial() {
+      const lista = document.getElementById('historialLista');
+      let historial = JSON.parse(localStorage.getItem('entregas_flexnet')) || [];
+
+      if (historial.length === 0) {
+        lista.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px; padding: 20px 0;">No hay entregas registradas en este dispositivo.</p>';
+        return;
+      }
+
+      lista.innerHTML = '';
+      historial.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'historial-item';
+        div.innerHTML = `
+          <div class="historial-info">
+            <div class="historial-driver"><i class="fa-regular fa-user"></i> ${item.chofer}</div>
+            <div class="historial-date">${item.fecha}</div>
+          </div>
+          <a href="${item.pdfData}" download="${item.archivo}" class="btn-download-hist">
+            <i class="fa-solid fa-download"></i> PDF
+          </a>
+        `;
+        lista.appendChild(div);
+      });
+    }
+
+    function limpiarHistorial() {
+      if(confirm("¿Seguro que deseas borrar todo el historial? Los archivos que ya descargaste seguirán en la memoria de tu teléfono.")) {
+        localStorage.removeItem('entregas_flexnet');
+        cargarHistorial();
+      }
+    }
+
+    // Limpieza General tras Registro
+    function resetApp() {
+      document.getElementById('driverName').value = '';
+      document.getElementById('deliveryPoint').value = '';
+      document.getElementById('gpsBox').style.display = 'none';
+      currentLat = null;
+      currentLon = null;
+      removePhoto('previewMerc1', 'btnGroupMerc1', 'imgMerc1');
+      removePhoto('previewMerc2', 'btnGroupMerc2', 'imgMerc2');
+      removePhoto('previewRemision', 'btnGroupRemision', 'imgRemision');
+      document.querySelectorAll('input[type="file"]').forEach(i => i.value = '');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
